@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { repo } from "../../core/repositories";
-import { LoadingState } from "../../design-system/components";
+import { formatNumber, LoadingState } from "../../design-system/components";
 
 /** Hub only: the two quizzes themselves are independent features/routes. */
 export default function QuizHubPage() {
@@ -15,21 +15,23 @@ export default function QuizHubPage() {
 
   return (
     <>
-      <div className="page-head"><h1>آزمون‌ها</h1></div>
-      <p className="lead">آزمون واژگان و آزمون گرامر دو بخش مستقل‌اند و تاریخچه جدا دارند.</p>
+      <div className="page-head"><h1>Quizzes</h1></div>
+      <p className="lead">The Vocabulary Quiz and Grammar Quiz are independent and keep separate histories.</p>
       {counts === null ? <LoadingState /> : (
         <div className="grid grid-2">
-          <section className="card lavender">
-            <h3>آزمون واژگان</h3>
-            <p className="muted en">Vocabulary Quiz</p>
-            <p className="muted">{counts.vocab} تلاش ثبت‌شده</p>
-            <Link className="btn primary" to="/quizzes/vocabulary">شروع آزمون واژگان</Link>
+          <section className="card lavender feature-card">
+            <h3>Vocabulary Quiz</h3>
+            <p className="muted">{formatNumber(counts.vocab)} recorded {counts.vocab === 1 ? "attempt" : "attempts"}</p>
+            <div className="card-actions">
+              <Link className="btn primary" to="/quizzes/vocabulary">Start Vocabulary Quiz</Link>
+            </div>
           </section>
-          <section className="card mint">
-            <h3>آزمون گرامر</h3>
-            <p className="muted en">Grammar Quiz</p>
-            <p className="muted">{counts.grammar} تلاش ثبت‌شده</p>
-            <Link className="btn primary" to="/quizzes/grammar">شروع آزمون گرامر</Link>
+          <section className="card mint feature-card">
+            <h3>Grammar Quiz</h3>
+            <p className="muted">{formatNumber(counts.grammar)} recorded {counts.grammar === 1 ? "attempt" : "attempts"}</p>
+            <div className="card-actions">
+              <Link className="btn primary" to="/quizzes/grammar">Start Grammar Quiz</Link>
+            </div>
           </section>
         </div>
       )}

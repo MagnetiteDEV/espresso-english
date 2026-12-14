@@ -8,6 +8,8 @@
   --color-text-primary: #f4f1f7;
   --color-text-secondary: #aaa6b2;
   --color-accent: #967cf0;
+  /* Darker accent for filled surfaces so white text keeps >= 4.5:1 contrast. */
+  --color-accent-strong: #7c5cd6;
   --color-lavender-card: #dcd3f7;
   --color-mint-card: #cfe8e3;
   --color-pink-card: #f3d0e2;
@@ -19,5 +21,14 @@
   --radius-control: 16px;
   --space-page: 18px;
   --space-card: 14px;
-  --font: "Vazirmatn", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --control-height: 48px;
+  --dock-bg: rgba(23, 23, 26, 0.76);
+  --dock-bg-opaque: rgba(23, 23, 26, 0.96);
+  --dock-border: rgba(255, 255, 255, 0.12);
+  --dock-highlight: rgba(255, 255, 255, 0.07);
+  --dock-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  --focus-ring: var(--color-accent);
+  /* No remote fonts: Inter only if already on the device, else system stack. */
+  --font: Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+  --font-fa: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
 }

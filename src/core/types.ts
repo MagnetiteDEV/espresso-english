@@ -7,7 +7,7 @@
 export type Level = "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "IELTS";
 export const LEVELS: Level[] = ["A1", "A2", "B1", "B2", "C1", "C2", "IELTS"];
 export const levelLabel = (level: Level): string =>
-  level === "IELTS" ? "واژگان IELTS" : level;
+  level === "IELTS" ? "IELTS Vocabulary" : level;
 
 export interface VocabularyEntry {
   id: string;

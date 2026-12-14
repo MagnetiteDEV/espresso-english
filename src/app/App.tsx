@@ -23,8 +23,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
     if (this.state.failed) {
       return (
         <div className="card empty" role="alert">
-          <p>این بخش با خطا روبه‌رو شد. داده‌های ذخیره‌شده روی دستگاه سر جایشان هستند.</p>
-          <button className="btn primary" onClick={() => window.location.reload()}>بارگذاری دوباره</button>
+          <p>Something went wrong in this section. Your saved data on this device is untouched.</p>
+          <button className="btn primary" onClick={() => window.location.reload()}>Reload</button>
         </div>
       );
     }
@@ -42,11 +42,11 @@ function SpeechRouteGuard() {
 }
 
 const NAV = [
-  { to: "/", label: "خانه", icon: "home" as const, end: true },
-  { to: "/vocabulary/cards", label: "واژگان", icon: "book" as const, end: false },
-  { to: "/grammar/cards", label: "گرامر", icon: "layers" as const, end: false },
-  { to: "/quizzes", label: "آزمون", icon: "zap" as const, end: false },
-  { to: "/writing/tasks", label: "نوشتن", icon: "pen" as const, end: false },
+  { to: "/", label: "Home", icon: "home" as const, end: true },
+  { to: "/vocabulary/cards", label: "Vocabulary", icon: "book" as const, end: false },
+  { to: "/grammar/cards", label: "Grammar", icon: "layers" as const, end: false },
+  { to: "/quizzes", label: "Quizzes", icon: "zap" as const, end: false },
+  { to: "/writing/tasks", label: "Writing", icon: "pen" as const, end: false },
 ];
 
 export default function App() {
@@ -75,12 +75,12 @@ export default function App() {
               <Route path="/vocabulary" element={<Navigate to="/vocabulary/cards" replace />} />
               <Route path="/grammar" element={<Navigate to="/grammar/cards" replace />} />
               <Route path="/writing" element={<Navigate to="/writing/tasks" replace />} />
-              <Route path="*" element={<div className="card empty">این صفحه پیدا نشد.</div>} />
+              <Route path="*" element={<div className="card empty">Page not found.</div>} />
             </Routes>
           </Suspense>
         </ErrorBoundary>
       </div>
-      <nav className="bottom-nav" aria-label="ناوبری اصلی" onClick={() => speechService.stop()}>
+      <nav className="bottom-nav" aria-label="Main navigation" onClick={() => speechService.stop()}>
         <div className="bottom-nav-inner">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}

@@ -13,12 +13,20 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
   );
 }
 
+/** Educational Persian translation block: RTL inside the English LTR UI. */
+export function TranslationFa({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={`translation-fa${className ? ` ${className}` : ""}`} lang="fa" dir="rtl">{children}</p>;
+}
+
+const numberFormat = new Intl.NumberFormat("en-US");
+export const formatNumber = (value: number): string => numberFormat.format(value);
+
 export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="card empty">{children}</div>;
 }
 
 export function LoadingState() {
-  return <div className="card empty" role="status">در حال بارگذاری…</div>;
+  return <div className="card empty" role="status">Loading…</div>;
 }
 
 const PATHS: Record<string, string> = {

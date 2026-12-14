@@ -13,23 +13,22 @@ export default function GrammarQuizPage() {
   return (
     <QuizRunner
       config={{
-        titleFa: "آزمون گرامر",
-        titleEn: "Grammar Quiz",
-        descriptionFa: "سؤال چندگزینه‌ای، جای‌خالی و تصحیح خطا با پاسخ تایپی؛ تاریخچه‌اش جدا از آزمون واژگان است.",
+        title: "Grammar Quiz",
+        description: "Multiple choice, gap-fill, and typed error-correction questions; its history is separate from the Vocabulary Quiz.",
         accent: "mint",
         setup: (
           <>
-            <div className="chip-row" role="group" aria-label="سطح آزمون">
+            <div className="chip-row" role="group" aria-label="Quiz level">
               {GRAMMAR_LEVELS.map((l) => (
                 <button key={l} className="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
                   {l}
                 </button>
               ))}
             </div>
-            <div className="chip-row" role="group" aria-label="تعداد سؤال">
+            <div className="chip-row" role="group" aria-label="Number of questions">
               {[10, 20].map((n) => (
                 <button key={n} className="chip" aria-pressed={count === n} onClick={() => setCount(n)}>
-                  {n} سؤال
+                  {n} questions
                 </button>
               ))}
             </div>

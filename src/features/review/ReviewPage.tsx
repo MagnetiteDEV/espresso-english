@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { repo } from "../../core/repositories";
 import { LEVELS } from "../../core/types";
 import { loadGrammarTests, loadVocabTests, loadVocabulary } from "../../data/bank";
-import { EmptyState, LoadingState, pastelAt } from "../../design-system/components";
+import { EmptyState, LoadingState, pastelAt, TranslationFa } from "../../design-system/components";
 
-interface ReviewItem { title: string; sub: string; to: string }
+interface ReviewItem { title: string; label: string; subFa: string; to: string }
 
 /**
  * Review list from real local data: saved vocabulary cards plus wrong
@@ -34,7 +34,8 @@ export default function ReviewPage() {
             if (savedIds.delete(word.id)) {
               list.push({
                 title: word.word,
-                sub: `${word.meaningFa} · واژه ذخیره‌شده`,
+                label: "Saved word",
+                subFa: word.meaningFa,
                 to: `/vocabulary/cards/${word.id}?level=${word.level}`,
               });
             }
@@ -49,7 +50,8 @@ export default function ReviewPage() {
             if (wrongVocabIds.delete(q.id)) {
               list.push({
                 title: q.sourceRef,
-                sub: `از اشتباه‌های آزمون واژگان · ${q.explanationFa}`,
+                label: "From Vocabulary Quiz mistakes",
+                subFa: q.explanationFa,
                 to: "/quizzes/vocabulary",
               });
             }
@@ -62,7 +64,8 @@ export default function ReviewPage() {
           if (wrongGrammarIds.delete(q.id)) {
             list.push({
               title: q.sourceRef,
-              sub: `از اشتباه‌های آزمون گرامر · ${q.explanationFa}`,
+              label: "From Grammar Quiz mistakes",
+                subFa: q.explanationFa,
               to: "/quizzes/grammar",
             });
           }
@@ -74,20 +77,19 @@ export default function ReviewPage() {
 
   return (
     <>
-      <div className="page-head"><h1>مرور</h1></div>
-      <p className="lead">واژه‌های ذخیره‌شده و اشتباه‌های آزمون واژگان و آزمون گرامر.</p>
+      <div className="page-head"><h1>Review</h1></div>
+      <p className="lead">Saved words and mistakes from the Vocabulary Quiz and Grammar Quiz.</p>
       {items === null ? <LoadingState /> : items.length === 0 ? (
-        <EmptyState>هنوز موردی برای مرور نیست. واژه‌ای را ذخیره کن یا یک آزمون بده.</EmptyState>
+        <EmptyState>Nothing to review yet. Save a word or take a quiz.</EmptyState>
       ) : (
         <div className="grid">
           {items.map((item, i) => (
-            <article key={`${item.to}-${item.title}-${i}`} className={`card ${pastelAt(i)}`}>
-              <div className="row">
-                <div>
-                  <h3 className="en">{item.title}</h3>
-                  <p className="muted">{item.sub}</p>
-                </div>
-                <Link className="btn" to={item.to}>مرور</Link>
+            <article key={`${item.to}-${item.title}-${i}`} className={`card ${pastelAt(i)} feature-card`}>
+              <h3>{item.title}</h3>
+              <p className="muted">{item.label}</p>
+              <TranslationFa className="muted">{item.subFa}</TranslationFa>
+              <div className="card-actions">
+                <Link className="btn" to={item.to}>Review</Link>
               </div>
             </article>
           ))}

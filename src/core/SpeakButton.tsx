@@ -12,7 +12,7 @@ import { repo } from "./repositories";
 export function SpeakButton({
   text,
   label,
-  children = "شنیدن",
+  children = "Listen",
 }: {
   text: string;
   /** English label, e.g. "Play pronunciation of morning". */
@@ -42,7 +42,7 @@ export function SpeakButton({
     } catch (err) {
       playingRef.current = false;
       setState("error");
-      setError(err instanceof Error ? err.message : "پخش صدا ناموفق بود.");
+      setError(err instanceof Error ? err.message : "Audio playback failed.");
     }
   }
 
@@ -57,7 +57,7 @@ export function SpeakButton({
         onClick={() => void toggle()}
       >
         <Icon name="volume" />
-        {state === "playing" ? "توقف" : children}
+        {state === "playing" ? "Stop" : children}
       </button>
       {error && <span className="speak-error" role="alert">{error}</span>}
     </span>

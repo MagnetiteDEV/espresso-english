@@ -1,5 +1,14 @@
 # Changelog — Espresso English
 
+## 0.3.2 — English UI, frosted-glass dock, UX refinement
+
+- Interface is now English (en-US) and LTR everywhere: navigation (Home / Vocabulary / Grammar / Quizzes / Writing), headings, buttons, filters, placeholders, loading/empty/error states, counts and dates (en-US formatting), aria labels, audio settings, and speech/content error messages. `index.html` and the web app manifest declare `lang="en"` / `dir="ltr"` with an English description.
+- Educational Persian content is preserved unchanged (meaningFa, exampleFa, ruleFa, titleFa, categoryFa, ieltsNoteFa, typeFa, descriptionFa, unitTitleFa, writing phrase meaningFa, quiz explanationFa) and rendered as `lang="fa" dir="rtl"` translation blocks inside the LTR interface. Content JSON, IDs, Dexie schema, and stored progress are untouched.
+- Bottom navigation is a dark frosted-glass dock: five equal columns, translucent charcoal with backdrop blur/saturate (with `-webkit-` prefix), subtle border/highlight/shadow, pill radius, safe-area support, purple active state, and an opaque fallback for browsers without backdrop-filter and for `prefers-reduced-transparency`. Shell bottom padding keeps content clear of the dock.
+- Reusable `.feature-card` / `.card-actions` alignment: actions pin to the card bottom in equal-width grids (vocabulary cards use two columns on mobile, four when wide; single CTAs span the full width). Responsive fixes for 320–1024px (no horizontal overflow, wrapping chips, `minmax(0, 1fr)` grids), touch targets >= 44px, visible focus, reduced-motion support, and a darker filled-accent token so white text on purple keeps >= 4.5:1 contrast.
+- Audio behavior unchanged: known en-US voice registry only, no gender guessing, no silent fallback, rate 0.70–1.30 step 0.05 default 1.00, persisted preferences, Preview/Stop, stop on route change. Only the copy is now English.
+- Service Worker: data-JSON detection fixed to a pathname segment match (`/(?:^|\/)data\/[^/]+\.json$/i`, works under the `/espresso-english/` base) so stale-while-revalidate actually applies to content JSON; cache bumped to `espresso-english-v6`. IndexedDB is never cleared; failed responses are not cached over good ones.
+
 ## 0.3.1 — فونتیک آمریکایی (en-US)
 
 - همه فونتیک‌ها از بریتانیایی به IPA آمریکایی تبدیل شدند: ۴٬۴۶۷ واژه، فیلد فونتیک ۱٬۱۶۰ سؤال آزمون واژگان و فونتیک داخل توضیح‌های همان سؤال‌ها. تبدیل داخل مسیر Import است (`scripts/phonetics.py` + `scripts/import-content.py`)، پس Import دوباره هم خروجی آمریکایی می‌دهد؛ نقطه هجا و تکیه حفظ شده و عبارت‌های چندواژه‌ای/خط‌تیره‌ای توکن‌به‌توکن تبدیل می‌شوند.

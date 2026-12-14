@@ -14,9 +14,9 @@ import { Icon, LoadingState } from "../../design-system/components";
 import { speechService } from "../../platform/web/webSpeech";
 
 const PREVIEW_TEXT = "Hello, let's practice English together.";
-const PROFILE_LABELS: Record<SpeechVoiceProfile, { fa: string; en: string }> = {
-  "american-en-female": { fa: "صدای زن", en: "Female — American English" },
-  "american-en-male": { fa: "صدای مرد", en: "Male — American English" },
+const PROFILE_LABELS: Record<SpeechVoiceProfile, string> = {
+  "american-en-female": "Female — American English",
+  "american-en-male": "Male — American English",
 };
 
 export default function AudioSettingsPage() {
@@ -34,7 +34,7 @@ export default function AudioSettingsPage() {
         setPrefs(saved);
         setProfiles(available);
       })
-      .catch(() => { if (!cancelled) setError("خواندن تنظیمات صدا ناموفق بود."); });
+      .catch(() => { if (!cancelled) setError("Could not load audio settings."); });
     return () => {
       cancelled = true;
       if (playingRef.current) speechService.stop();
@@ -47,7 +47,7 @@ export default function AudioSettingsPage() {
     try {
       await repo.saveAudioPreferences(normalized);
     } catch {
-      setError("ذخیره تنظیمات صدا ناموفق بود.");
+      setError("Could not save audio settings.");
     }
   }
 
@@ -66,7 +66,7 @@ export default function AudioSettingsPage() {
     } catch (err) {
       playingRef.current = false;
       setPreviewState("error");
-      setError(err instanceof Error ? err.message : "پخش نمونه ناموفق بود.");
+      setError(err instanceof Error ? err.message : "Preview playback failed.");
     }
   }
 
@@ -78,15 +78,16 @@ export default function AudioSettingsPage() {
 
   return (
     <>
-      <div className="page-head"><h1>صدا و تلفظ</h1><span className="badge en">Settings · Audio</span></div>
+      <div className="page-head"><h1>Audio Settings</h1><span className="badge">Settings · Audio</span></div>
       <p className="lead">
-        دو پروفایل صدای آمریکایی (en-US)؛ فقط وقتی روی دستگاه صدای واقعی شناخته‌شده‌ای برای هر پروفایل باشد فعال می‌شود.
-        اگر پروفایلی روی این دستگاه نباشد، صدای دیگری بی‌صدا جایگزین نمی‌شود.
+        Two American English (en-US) voice profiles; each is enabled only when this device
+        has a real, recognized voice for it. If a profile is unavailable here, no other
+        voice is silently substituted.
       </p>
 
       <section className="card" style={{ marginBottom: 14 }}>
-        <h2>انتخاب صدا</h2>
-        <div className="grid grid-2" role="radiogroup" aria-label="انتخاب صدای آمریکایی">
+        <h2>Voice</h2>
+        <div className="grid grid-2" role="radiogroup" aria-label="Choose an American English voice">
           {profiles.map(({ profile, available, voiceName }) => {
             const isSelected = prefs.voiceProfile === profile;
             return (
@@ -99,12 +100,11 @@ export default function AudioSettingsPage() {
                 className={`voice-option${isSelected ? " selected" : ""}`}
                 onClick={() => void update({ ...prefs, voiceProfile: profile })}
               >
-                <strong>{PROFILE_LABELS[profile].fa}</strong>
-                <span className="en">{PROFILE_LABELS[profile].en}</span>
+                <strong>{PROFILE_LABELS[profile]}</strong>
                 {available ? (
-                  <span className="muted en">{voiceName}</span>
+                  <span className="muted">{voiceName}</span>
                 ) : (
-                  <span className="muted">روی این دستگاه در دسترس نیست</span>
+                  <span className="muted">Voice unavailable on this device</span>
                 )}
               </button>
             );
@@ -112,17 +112,17 @@ export default function AudioSettingsPage() {
         </div>
         {selected && !selected.available && (
           <p role="alert" style={{ marginTop: 12 }}>
-            پروفایل ذخیره‌شده‌ات روی این دستگاه پیدا نشد. برای شنیدن صدا، پروفایل در دسترس را انتخاب کن؛
-            انتخابت خودکار عوض نمی‌شود.
+            Your saved profile was not found on this device. Choose an available profile to
+            hear audio; your selection is not changed automatically.
           </p>
         )}
       </section>
 
       <section className="card" style={{ marginBottom: 14 }}>
-        <h2>سرعت خواندن</h2>
+        <h2>Speaking Speed</h2>
         <label htmlFor="speech-rate" className="row">
-          <span>سرعت صدا</span>
-          <strong className="en" aria-live="polite">{prefs.rate.toFixed(2)}x</strong>
+          <span>Speaking speed</span>
+          <strong aria-live="polite">{prefs.rate.toFixed(2)}x</strong>
         </label>
         <input
           id="speech-rate"
@@ -131,34 +131,35 @@ export default function AudioSettingsPage() {
           max={SPEECH_RATE_MAX}
           step={SPEECH_RATE_STEP}
           value={prefs.rate}
-          aria-label="سرعت خواندن صدا"
-          aria-valuetext={`${prefs.rate.toFixed(2)} برابر`}
+          aria-label="Speaking speed"
+          aria-valuetext={`${prefs.rate.toFixed(2)} times`}
           onChange={(e) => void update({ ...prefs, rate: Number(e.target.value) })}
           style={{ width: "100%", minHeight: 44 }}
         />
-        <div className="row muted en"><span>{SPEECH_RATE_MIN.toFixed(2)}x</span><span>{SPEECH_RATE_MAX.toFixed(2)}x</span></div>
+        <div className="row muted"><span>{SPEECH_RATE_MIN.toFixed(2)}x</span><span>{SPEECH_RATE_MAX.toFixed(2)}x</span></div>
       </section>
 
       <section className="card lavender">
-        <h2>پیش‌نمایش</h2>
-        <p className="en">{PREVIEW_TEXT}</p>
+        <h2>Preview</h2>
+        <p>{PREVIEW_TEXT}</p>
         <div className="row" style={{ justifyContent: "flex-start" }}>
           <button
             type="button"
             className="btn primary"
             disabled={!selected?.available}
-            aria-label={previewState === "playing" ? "Stop preview" : "Play preview with selected voice"}
+            aria-label={previewState === "playing" ? "Stop preview" : "Preview voice"}
             aria-pressed={previewState === "playing"}
             onClick={() => void preview()}
           >
-            <Icon name="volume" /> {previewState === "playing" ? "توقف (Stop)" : "پخش نمونه (Preview)"}
+            <Icon name="volume" /> {previewState === "playing" ? "Stop preview" : "Preview voice"}
           </button>
-          {previewState === "playing" && <span role="status">در حال پخش…</span>}
+          {previewState === "playing" && <span role="status">Playing…</span>}
         </div>
         {error && <p role="alert">{error}</p>}
         <p className="muted" style={{ marginTop: 12 }}>
-          صدا از موتور گفتار همین دستگاه می‌آید و به مرورگر/گوشی بستگی دارد؛ روی همه دستگاه‌ها یکسان نیست.
-          یکسان‌بودن قطعی صدای مرد و زن در همه دستگاه‌ها فقط با سرویس TTS سمت سرور و Voice ID ثابت ممکن است.
+          The selected voice is provided by this device and may vary by browser or operating
+          system. Guaranteed identical male and female voices on every device would require a
+          server-side TTS service with fixed voice IDs.
         </p>
       </section>
     </>

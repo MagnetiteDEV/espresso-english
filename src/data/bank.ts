@@ -63,5 +63,5 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): AsyncState
   return state;
 }
 
-export const CONTENT_ERROR_FA =
-  "بارگذاری بانک محتوا ناموفق بود. اگر آفلاینی، این بخش هنوز روی دستگاه ذخیره نشده؛ یک بار با اینترنت بازش کن تا برای استفاده آفلاین ذخیره شود.";
+export const CONTENT_ERROR =
+  "Could not load the content bank. If you are offline, this section has not been saved on this device yet; open it once with an internet connection so it is stored for offline use.";

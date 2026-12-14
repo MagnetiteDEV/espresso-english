@@ -1,0 +1,1 @@
+var e=[`A1`,`A2`,`B1`,`B2`,`C1`,`C2`,`IELTS`],t=e=>e===`IELTS`?`IELTS Vocabulary`:e;export{t as n,e as t};

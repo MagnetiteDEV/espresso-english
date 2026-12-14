@@ -1,4 +1,4 @@
-const CACHE = "espresso-english-v5";
+const CACHE = "espresso-english-v6";
 // Small, always-useful content files are precached. The larger per-level
 // vocabulary/test files are runtime-cached (stale-while-revalidate) the
 // first time each level is opened, then work offline.
@@ -28,7 +28,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  const isData = new URL(request.url).pathname.includes("./data/");
+  const isData = /(?:^|\/)data\/[^/]+\.json$/i.test(new URL(request.url).pathname);
   if (isData) {
     // Stale-while-revalidate for content JSON.
     event.respondWith(

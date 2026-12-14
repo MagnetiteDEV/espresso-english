@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SpeakButton } from "../../core/SpeakButton";
 import { repo } from "../../core/repositories";
-import { CONTENT_ERROR_FA, loadGrammarCards, useAsync } from "../../data/bank";
-import { EmptyState, Icon, LoadingState } from "../../design-system/components";
+import { CONTENT_ERROR, loadGrammarCards, useAsync } from "../../data/bank";
+import { EmptyState, Icon, LoadingState, TranslationFa } from "../../design-system/components";
 
 export default function GrammarCardDetailPage() {
   const { cardId } = useParams();
@@ -19,12 +19,12 @@ export default function GrammarCardDetailPage() {
   }, [card]);
 
   if (bank.status === "loading") return <LoadingState />;
-  if (bank.status === "error") return <div className="card empty" role="alert">{CONTENT_ERROR_FA}</div>;
+  if (bank.status === "error") return <div className="card empty" role="alert">{CONTENT_ERROR}</div>;
   if (!card) {
     return (
       <>
-        <EmptyState>این کارت گرامر پیدا نشد.</EmptyState>
-        <p><Link className="btn" to="/grammar/cards">بازگشت به کارت‌های گرامر</Link></p>
+        <EmptyState>This grammar card was not found.</EmptyState>
+        <p><Link className="btn" to="/grammar/cards">Back to Grammar Cards</Link></p>
       </>
     );
   }
@@ -38,39 +38,40 @@ export default function GrammarCardDetailPage() {
   return (
     <>
       <div className="page-head">
-        <h1 className="en">{card.title}</h1>
-        <span className="badge">{card.level} · Band {card.band}{read ? " · خوانده‌شده" : ""}</span>
+        <h1>{card.title}</h1>
+        <span className="badge">{card.level} · Band {card.band}{read ? " · Read" : ""}</span>
       </div>
-      <p className="lead">{card.titleFa} · {card.categoryFa} (<span className="en">{card.category}</span>)</p>
+      <p className="lead">{card.category}</p>
+      <TranslationFa className="lead">{card.titleFa} · {card.categoryFa}</TranslationFa>
       <section className="card mint">
-        <p>{card.ruleFa}</p>
-        <p className="en"><strong>{card.formula}</strong></p>
+        <TranslationFa>{card.ruleFa}</TranslationFa>
+        <p><strong>{card.formula}</strong></p>
         <hr className="divider" />
-        <p><strong>مثال‌ها</strong> — هر جمله دکمه پخش خودش را دارد:</p>
+        <p><strong>Examples</strong> — each sentence has its own play button:</p>
         <ul className="tight">
           {card.examples.map((example) => (
             <li key={example.en} className="example-row">
               <span>
-                <span className="en">{example.en}</span>
-                <br />
-                <span className="muted">{example.fa}</span>
+                <span>{example.en}</span>
+                <TranslationFa className="muted">{example.fa}</TranslationFa>
               </span>
-              <SpeakButton text={example.en} label={`Play example sentence: ${example.en}`}>شنیدن</SpeakButton>
+              <SpeakButton text={example.en} label={`Play example sentence: ${example.en}`}>Listen</SpeakButton>
             </li>
           ))}
         </ul>
         <hr className="divider" />
-        <p><strong>نکته IELTS:</strong> {card.ieltsNoteFa}</p>
-        <p><strong>خطای رایج:</strong></p>
-        <p className="en">✗ {card.commonError}</p>
-        <p className="en">✓ {card.correction}</p>
+        <p><strong>IELTS note:</strong></p>
+        <TranslationFa>{card.ieltsNoteFa}</TranslationFa>
+        <p><strong>Common error:</strong></p>
+        <p>✗ {card.commonError}</p>
+        <p>✓ {card.correction}</p>
       </section>
       {read === null ? <LoadingState /> : (
-        <div className="row" style={{ justifyContent: "flex-start", marginTop: 14 }}>
+        <div className="card-actions" style={{ marginTop: 14 }}>
           <button className="btn" aria-pressed={read} onClick={() => void toggleRead()}>
-            <Icon name="check" /> {read ? "خواندم، بلدم" : "علامت خوانده‌شده"}
+            <Icon name="check" /> {read ? "Read" : "Mark as Read"}
           </button>
-          <Link className="btn" to="/grammar/cards">بازگشت به فهرست</Link>
+          <Link className="btn" to="/grammar/cards">Back to List</Link>
         </div>
       )}
     </>

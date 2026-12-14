@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { countWords, repo } from "../../core/repositories";
 import type { DraftStatus } from "../../core/types";
-import { CONTENT_ERROR_FA, loadWriting, useAsync } from "../../data/bank";
-import { EmptyState, LoadingState } from "../../design-system/components";
+import { CONTENT_ERROR, loadWriting, useAsync } from "../../data/bank";
+import { EmptyState, formatNumber, LoadingState, TranslationFa } from "../../design-system/components";
 
 export default function WritingTaskDetailPage() {
   const { taskId } = useParams();
@@ -44,7 +44,7 @@ export default function WritingTaskDetailPage() {
       setSavedAt(draft.updatedAt);
       setSaveError(null);
     } catch {
-      setSaveError("ذخیره خودکار ناموفق بود؛ متن روی صفحه هست، دوباره تایپ کن تا تلاش بعدی انجام شود.");
+      setSaveError("Auto-save failed. Your text is still on this page; keep typing to retry.");
     }
   }
 
@@ -66,12 +66,12 @@ export default function WritingTaskDetailPage() {
   }
 
   if (bank.status === "loading") return <LoadingState />;
-  if (bank.status === "error") return <div className="card empty" role="alert">{CONTENT_ERROR_FA}</div>;
+  if (bank.status === "error") return <div className="card empty" role="alert">{CONTENT_ERROR}</div>;
   if (!task) {
     return (
       <>
-        <EmptyState>این تسک نوشتاری پیدا نشد.</EmptyState>
-        <p><Link className="btn" to="/writing/tasks">بازگشت به تسک‌های نوشتاری</Link></p>
+        <EmptyState>This writing task was not found.</EmptyState>
+        <p><Link className="btn" to="/writing/tasks">Back to Writing Tasks</Link></p>
       </>
     );
   }
@@ -81,42 +81,43 @@ export default function WritingTaskDetailPage() {
   return (
     <>
       <div className="page-head">
-        <h1 className="en">{task.task}</h1>
-        <span className="badge">{task.minWords}+ کلمه · {task.timeMinutes} دقیقه</span>
+        <h1>{task.task}</h1>
+        <span className="badge">{formatNumber(task.minWords)}+ words · {formatNumber(task.timeMinutes)} minutes</span>
       </div>
       <p className="lead">
-        {typeInfo ? `${typeInfo.typeFa} · ` : ""}<span className="en">{task.type}</span>
-        {task.topic ? <> · <span className="en">{task.topic}</span></> : null}
+        {task.type}
+        {task.topic ? <> · {task.topic}</> : null}
       </p>
+      {typeInfo && <TranslationFa className="lead">{typeInfo.typeFa}</TranslationFa>}
       <section className="card pink" style={{ marginBottom: 14 }}>
-        <p className="en">{task.promptEn}</p>
+        <p>{task.promptEn}</p>
         {task.dataOrBullets && (
           <>
             <hr className="divider" />
-            <p className="muted">داده‌ها / نکات تسک:</p>
-            <p className="en">{task.dataOrBullets}</p>
+            <p className="muted">Task data / notes:</p>
+            <p>{task.dataOrBullets}</p>
           </>
         )}
       </section>
 
       {typeInfo && (
         <details className="card" style={{ marginBottom: 14 }}>
-          <summary><strong>ساختار و عبارت‌های کلیدی {typeInfo.typeFa}</strong></summary>
-          <p style={{ marginTop: 10 }}>{typeInfo.descriptionFa}</p>
-          <p className="muted">ساختار پیشنهادی:</p>
-          <ol className="tight en">
+          <summary><strong>Structure &amp; Key Phrases</strong></summary>
+          <TranslationFa>{typeInfo.descriptionFa}</TranslationFa>
+          <p className="muted">Suggested structure:</p>
+          <ol className="tight">
             {typeInfo.structure.map((line) => <li key={line}>{line}</li>)}
           </ol>
-          <p className="muted">عبارت‌های کلیدی:</p>
+          <p className="muted">Key phrases:</p>
           <ul className="tight">
             {typeInfo.keyPhrases.map((line) => <li key={line}>{line}</li>)}
           </ul>
         </details>
       )}
 
-      <label htmlFor="writing-editor" className="muted">پاسخ تو به انگلیسی</label>
+      <label htmlFor="writing-editor" className="muted">Your answer in English</label>
       <textarea
-        id="writing-editor" className="editor en" dir="ltr" lang="en" value={text}
+        id="writing-editor" className="editor" dir="ltr" lang="en" value={text}
         placeholder="Write here…"
         onChange={(e) => {
           setText(e.target.value);
@@ -126,22 +127,22 @@ export default function WritingTaskDetailPage() {
       />
       <div className="row" style={{ marginTop: 10 }}>
         <span className="muted">
-          {words} کلمه · حداقل {task.minWords} کلمه
-          {savedAt ? ` · آخرین ذخیره ${new Date(savedAt).toLocaleTimeString("fa-IR")}` : ""}
+          {formatNumber(words)} words · Minimum {formatNumber(task.minWords)} words
+          {savedAt ? ` · Last saved ${new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(savedAt))}` : ""}
         </span>
-        <span className="muted">{status === "completed" ? "وضعیت: تکمیل‌شده" : "وضعیت: پیش‌نویس"}</span>
+        <span className="muted">{status === "completed" ? "Status: Completed" : "Status: Draft"}</span>
       </div>
       {saveError && <p role="alert">{saveError}</p>}
-      <div className="row" style={{ justifyContent: "flex-start", marginTop: 12 }}>
+      <div className="card-actions" style={{ marginTop: 12 }}>
         <button className="btn primary" onClick={() => {
           const next: DraftStatus = status === "completed" ? "draft" : "completed";
           setStatus(next);
           latest.current = { taskId: task.id, text, status: next };
           void persist();
         }}>
-          {status === "completed" ? "برگرداندن به پیش‌نویس" : "علامت تکمیل‌شده"}
+          {status === "completed" ? "Move Back to Draft" : "Mark as Completed"}
         </button>
-        <Link className="btn" to="/writing/tasks">بازگشت به تسک‌ها</Link>
+        <Link className="btn" to="/writing/tasks">Back to Tasks</Link>
       </div>
     </>
   );

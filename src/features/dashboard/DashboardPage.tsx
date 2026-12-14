@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { repo } from "../../core/repositories";
 import type { ContentManifest } from "../../core/types";
 import { loadManifest } from "../../data/bank";
-import { LoadingState, ProgressBar } from "../../design-system/components";
+import { formatNumber, LoadingState, ProgressBar } from "../../design-system/components";
 
 interface Stats {
   learned: number;
@@ -40,14 +40,14 @@ export default function DashboardPage() {
           saved: vocab.filter((s) => s.status === "saved").length,
           read: grammar.filter((s) => s.read).length,
           vocabAttempts: vocabAttempts.length,
-          vocabLast: vocabAttempts[0] ? `${vocabAttempts[0].score} از ${vocabAttempts[0].total}` : null,
+          vocabLast: vocabAttempts[0] ? `${vocabAttempts[0].score} of ${vocabAttempts[0].total}` : null,
           grammarAttempts: grammarAttempts.length,
-          grammarLast: grammarAttempts[0] ? `${grammarAttempts[0].score} از ${grammarAttempts[0].total}` : null,
+          grammarLast: grammarAttempts[0] ? `${grammarAttempts[0].score} of ${grammarAttempts[0].total}` : null,
           draftsInProgress: drafts.filter((d) => d.text.trim() && d.status === "draft").length,
           wrongCount: wrong.size,
         });
       } catch {
-        setError("خواندن پیشرفت از دیتابیس محلی ناموفق بود. صفحه را دوباره بارگذاری کن.");
+        setError("Could not read your progress from the local database. Please reload the page.");
       }
     })();
   }, []);
@@ -61,78 +61,83 @@ export default function DashboardPage() {
     <>
       <div className="page-head"><h1>Espresso English</h1></div>
       <p className="lead">
-        بانک IELTS از A1 تا C2 و مسیر واژگان IELTS — پنج بخش مستقل، آفلاین و روی همین دستگاه.
+        IELTS bank from A1 to C2 plus the IELTS Vocabulary track — five independent sections, offline and on this device.
       </p>
 
       <section className="card lavender" style={{ marginBottom: 14 }}>
-        <h2>پیشرفت تو</h2>
+        <h2>Your progress</h2>
         <ProgressBar
           value={c ? (stats.learned / c.vocabularyTotal) * 100 : 0}
-          label="پیشرفت واژگان"
+          label="Vocabulary progress"
         />
         <p className="muted">
-          {stats.learned} از {c ? c.vocabularyTotal.toLocaleString("fa-IR") : "…"} واژه یاد گرفته‌شده
-          {c ? ` · ${stats.read} از ${c.grammarCards} کارت گرامر خوانده‌شده` : ""}
+          {formatNumber(stats.learned)} of {c ? formatNumber(c.vocabularyTotal) : "…"} words learned
+          {c ? ` · ${formatNumber(stats.read)} of ${formatNumber(c.grammarCards)} grammar cards read` : ""}
         </p>
       </section>
 
       <div className="grid grid-2">
-        <section className="card lavender">
-          <h3>کارت‌های واژگان</h3>
-          <p className="muted en">Vocabulary Cards</p>
+        <section className="card lavender feature-card">
+          <h3>Vocabulary Cards</h3>
           <p className="muted">
-            {c ? `${c.vocabularyTotal.toLocaleString("fa-IR")} واژه (A1 تا C2 + واژگان IELTS)` : "در حال بارگذاری…"}
-            {" · "}{stats.learned} یاد گرفته‌شده
+            {c ? `${formatNumber(c.vocabularyTotal)} words (A1 to C2 + IELTS Vocabulary)` : "Loading…"}
+            {" · "}{formatNumber(stats.learned)} learned
           </p>
-          <Link className="btn" to="/vocabulary/cards">Vocabulary Cards</Link>
+          <div className="card-actions">
+            <Link className="btn" to="/vocabulary/cards">Open Vocabulary Cards</Link>
+          </div>
         </section>
-        <section className="card mint">
-          <h3>کارت‌های گرامر</h3>
-          <p className="muted en">Grammar Cards</p>
+        <section className="card mint feature-card">
+          <h3>Grammar Cards</h3>
           <p className="muted">
-            {c ? `${c.grammarCards} کارت در ${c.grammarCategories.length} دسته` : "در حال بارگذاری…"}
-            {" · "}{stats.read} خوانده‌شده
+            {c ? `${formatNumber(c.grammarCards)} cards in ${formatNumber(c.grammarCategories.length)} categories` : "Loading…"}
+            {" · "}{formatNumber(stats.read)} read
           </p>
-          {c && <ProgressBar value={(stats.read / c.grammarCards) * 100} label="پیشرفت گرامر" />}
-          <p style={{ marginTop: 12 }}><Link className="btn" to="/grammar/cards">Grammar Cards</Link></p>
+          {c && <ProgressBar value={(stats.read / c.grammarCards) * 100} label="Grammar progress" />}
+          <div className="card-actions">
+            <Link className="btn" to="/grammar/cards">Open Grammar Cards</Link>
+          </div>
         </section>
-        <section className="card pink">
-          <h3>آزمون واژگان</h3>
-          <p className="muted en">Vocabulary Quiz</p>
+        <section className="card pink feature-card">
+          <h3>Vocabulary Quiz</h3>
           <p className="muted">
-            {c ? `${c.vocabTestsTotal.toLocaleString("fa-IR")} سؤال در بانک · ` : ""}
-            {stats.vocabAttempts === 0 ? "هنوز تلاشی ثبت نشده." : `${stats.vocabAttempts} تلاش · آخرین نتیجه: ${stats.vocabLast}`}
+            {c ? `${formatNumber(c.vocabTestsTotal)} questions in the bank · ` : ""}
+            {stats.vocabAttempts === 0 ? "No attempts yet." : `${formatNumber(stats.vocabAttempts)} ${stats.vocabAttempts === 1 ? "attempt" : "attempts"} · Last result: ${stats.vocabLast}`}
           </p>
-          <Link className="btn" to="/quizzes/vocabulary">Vocabulary Quiz</Link>
+          <div className="card-actions">
+            <Link className="btn" to="/quizzes/vocabulary">Start Vocabulary Quiz</Link>
+          </div>
         </section>
-        <section className="card lavender">
-          <h3>آزمون گرامر</h3>
-          <p className="muted en">Grammar Quiz</p>
+        <section className="card lavender feature-card">
+          <h3>Grammar Quiz</h3>
           <p className="muted">
-            {c ? `${c.grammarTests} سؤال در بانک · ` : ""}
-            {stats.grammarAttempts === 0 ? "هنوز تلاشی ثبت نشده." : `${stats.grammarAttempts} تلاش · آخرین نتیجه: ${stats.grammarLast}`}
+            {c ? `${formatNumber(c.grammarTests)} questions in the bank · ` : ""}
+            {stats.grammarAttempts === 0 ? "No attempts yet." : `${formatNumber(stats.grammarAttempts)} ${stats.grammarAttempts === 1 ? "attempt" : "attempts"} · Last result: ${stats.grammarLast}`}
           </p>
-          <Link className="btn" to="/quizzes/grammar">Grammar Quiz</Link>
+          <div className="card-actions">
+            <Link className="btn" to="/quizzes/grammar">Start Grammar Quiz</Link>
+          </div>
         </section>
-        <section className="card mint">
-          <h3>تسک‌های نوشتاری</h3>
-          <p className="muted en">Writing Tasks</p>
+        <section className="card mint feature-card">
+          <h3>Writing Tasks</h3>
           <p className="muted">
-            {c ? `${c.writingPrompts} تسک IELTS · ` : ""}
+            {c ? `${formatNumber(c.writingPrompts)} IELTS tasks · ` : ""}
             {stats.draftsInProgress > 0
-              ? `${stats.draftsInProgress} پیش‌نویس ناتمام داری.`
-              : "پیش‌نویس ناتمامی نداری."}
+              ? `You have ${formatNumber(stats.draftsInProgress)} unfinished ${stats.draftsInProgress === 1 ? "draft" : "drafts"}.`
+              : "No unfinished drafts."}
           </p>
-          <Link className="btn" to="/writing/tasks">Writing Tasks</Link>
+          <div className="card-actions">
+            <Link className="btn" to="/writing/tasks">Open Writing Tasks</Link>
+          </div>
         </section>
-        <section className="card">
-          <h3>مرور و صدا</h3>
+        <section className="card feature-card">
+          <h3>Review &amp; Audio</h3>
           <p className="muted">
-            {reviewCount > 0 ? `${reviewCount} مورد برای مرور داری.` : "موردی برای مرور نیست."}
+            {reviewCount > 0 ? `You have ${formatNumber(reviewCount)} ${reviewCount === 1 ? "item" : "items"} to review.` : "Nothing to review right now."}
           </p>
-          <div className="row" style={{ justifyContent: "flex-start" }}>
-            <Link className="btn" to="/review">مشاهده مرور</Link>
-            <Link className="btn" to="/settings/audio">تنظیمات صدا</Link>
+          <div className="card-actions">
+            <Link className="btn" to="/review">Open Review</Link>
+            <Link className="btn" to="/settings/audio">Audio Settings</Link>
           </div>
         </section>
       </div>

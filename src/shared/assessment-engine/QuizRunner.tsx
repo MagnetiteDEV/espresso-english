@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { QuizAttemptRecord, QuizQuestion } from "../../core/types";
-import { LoadingState, ProgressBar } from "../../design-system/components";
+import { formatNumber, LoadingState, ProgressBar, TranslationFa } from "../../design-system/components";
 import { isCorrect, scoreAnswers } from "./engine";
 
 export interface QuizRunnerConfig {
-  titleFa: string;
-  titleEn: string;
-  descriptionFa: string;
+  title: string;
+  description: string;
   accent: "lavender" | "mint" | "pink";
   /** Level/count selectors rendered on the start screen by the feature. */
   setup?: ReactNode;
@@ -63,7 +62,7 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
       setPhase("running");
     } catch {
       setLoadError(
-        "بارگذاری سؤال‌های این آزمون ناموفق بود. اگر آفلاینی، این سطح هنوز روی دستگاه ذخیره نشده؛ یک بار با اینترنت بازش کن.",
+        "Could not load the questions for this quiz. If you are offline, this level has not been saved on this device yet; open it once with an internet connection.",
       );
     } finally {
       setLoading(false);
@@ -97,7 +96,7 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
         });
         setHistory(await config.loadHistory());
       } catch {
-        setSaveError("نتیجه روی صفحه درست است، اما ذخیره تلاش در دیتابیس ناموفق بود.");
+        setSaveError("The result on screen is correct, but saving this attempt to the database failed.");
       }
     }
   }
@@ -105,27 +104,27 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
   if (phase === "start") {
     return (
       <>
-        <div className="page-head"><h1>{config.titleFa}</h1><span className="badge en">{config.titleEn}</span></div>
-        <p className="lead">{config.descriptionFa}</p>
+        <div className="page-head"><h1>{config.title}</h1></div>
+        <p className="lead">{config.description}</p>
         <section className={`card ${config.accent}`} style={{ marginBottom: 14 }}>
-          <h2>شروع {config.titleFa}</h2>
+          <h2>Start {config.title}</h2>
           {config.setup}
-          <p className="muted">بعد از هر پاسخ، توضیح آموزشی می‌بینی و نتیجه در تاریخچه همین آزمون ذخیره می‌شود.</p>
+          <p className="muted">After each answer you will see an explanation, and the result is saved to this quiz's history.</p>
           {loadError && <p role="alert">{loadError}</p>}
           <button className="btn primary" disabled={loading || config.startDisabled} onClick={() => void start()}>
-            {loading ? "در حال بارگذاری سؤال‌ها…" : "شروع آزمون"}
+            {loading ? "Loading questions…" : "Start Quiz"}
           </button>
         </section>
         <section className="card">
-          <h3>تاریخچه {config.titleFa}</h3>
+          <h3>{config.title} History</h3>
           {history === null ? <LoadingState /> : history.length === 0 ? (
-            <p className="muted">هنوز تلاشی برای این آزمون ثبت نشده است.</p>
+            <p className="muted">No attempts recorded for this quiz yet.</p>
           ) : (
             <ul className="tight">
               {history.map((attempt) => (
                 <li key={attempt.id ?? attempt.createdAt}>
-                  {new Date(attempt.createdAt).toLocaleString("fa-IR")} — {attempt.score} از {attempt.total} درست
-                  {attempt.durationMs ? ` · ${Math.round(attempt.durationMs / 1000)} ثانیه` : ""}
+                  {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(attempt.createdAt))} — {formatNumber(attempt.score)} of {formatNumber(attempt.total)} correct
+                  {attempt.durationMs ? ` · ${formatNumber(Math.round(attempt.durationMs / 1000))} seconds` : ""}
                 </li>
               ))}
             </ul>
@@ -140,31 +139,31 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
     const wrong = questions.filter((q) => result.wrongSourceIds.includes(q.id));
     return (
       <>
-        <div className="page-head"><h1>نتیجه {config.titleFa}</h1></div>
+        <div className="page-head"><h1>{config.title} Result</h1></div>
         <section className={`card ${config.accent}`} style={{ marginBottom: 14 }}>
-          <h2>{result.score} از {result.total} درست</h2>
-          <ProgressBar value={result.total ? (result.score / result.total) * 100 : 0} label="نمره آزمون" />
+          <h2>{formatNumber(result.score)} of {formatNumber(result.total)} correct</h2>
+          <ProgressBar value={result.total ? (result.score / result.total) * 100 : 0} label="Quiz score" />
           {saveError && <p role="alert">{saveError}</p>}
         </section>
         {wrong.length > 0 ? (
           <section className="card">
-            <h3>اشتباه‌ها برای مرور</h3>
+            <h3>Mistakes to review</h3>
             <ul className="tight">
               {wrong.map((q) => (
                 <li key={q.id}>
-                  <span className="en">{q.sourceRef}</span>
-                  <span className="muted"> — {q.explanationFa}</span>
+                  <span>{q.sourceRef}</span>
+                  <TranslationFa className="muted">{q.explanationFa}</TranslationFa>
                 </li>
               ))}
             </ul>
-            <Link className="btn" to="/review">رفتن به مرور</Link>
+            <Link className="btn" to="/review">Go to Review</Link>
           </section>
         ) : (
-          <section className="card mint"><h3>همه پاسخ‌ها درست بود.</h3></section>
+          <section className="card mint"><h3>All answers were correct.</h3></section>
         )}
-        <div className="row" style={{ justifyContent: "flex-start", marginTop: 14 }}>
-          <button className="btn primary" onClick={() => void start()}>تلاش دوباره</button>
-          <button className="btn" onClick={() => setPhase("start")}>تاریخچه آزمون</button>
+        <div className="card-actions" style={{ marginTop: 14 }}>
+          <button className="btn primary" onClick={() => void start()}>Try Again</button>
+          <button className="btn" onClick={() => setPhase("start")}>Quiz History</button>
         </div>
       </>
     );
@@ -176,27 +175,27 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
   return (
     <>
       <div className="page-head">
-        <h1>{config.titleFa}</h1>
-        <span className="badge">{index + 1} از {questions.length} · {question.level === "IELTS" ? "واژگان IELTS" : question.level}</span>
+        <h1>{config.title}</h1>
+        <span className="badge">{formatNumber(index + 1)} of {formatNumber(questions.length)} · {question.level === "IELTS" ? "IELTS Vocabulary" : question.level}</span>
       </div>
-      <ProgressBar value={(index / questions.length) * 100} label="پیشرفت آزمون" />
+      <ProgressBar value={(index / questions.length) * 100} label="Quiz progress" />
       <section className="card" style={{ marginTop: 14 }}>
-        <h2 className={question.promptDir === "ltr" ? "en" : undefined} dir={question.promptDir}>
+        <h2 dir={question.promptDir} lang={question.promptDir === "rtl" ? "fa" : "en"}>
           {config.promptLabel(question)}
         </h2>
         {question.typed ? (
           <div style={{ marginTop: 14 }}>
-            <p className="muted">جمله درست را کامل تایپ کن:</p>
+            <p className="muted">Type the full corrected sentence:</p>
             <input
-              className="search en" dir="ltr" lang="en" type="text" value={typedText}
-              disabled={answered} aria-label="پاسخ تایپی"
+              className="search" dir="ltr" lang="en" type="text" value={typedText}
+              disabled={answered} aria-label="Typed answer"
               placeholder="Type the corrected sentence…"
               onChange={(e) => setTypedText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && typedText.trim() && !answered) setCurrent(typedText); }}
             />
             {!answered && (
               <button className="btn" disabled={!typedText.trim()} onClick={() => setCurrent(typedText)}>
-                بررسی پاسخ
+                Check Answer
               </button>
             )}
           </div>
@@ -207,7 +206,7 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
                 ? i === question.correctIndex ? "option correct" : i === current ? "option wrong" : "option"
                 : "option";
               return (
-                <button key={`${option}-${i}`} className={cls} disabled={answered}
+                <button key={`${option}-${i}`} className={cls} dir="auto" disabled={answered}
                   onClick={() => setCurrent(i)} aria-pressed={current === i}>
                   {option}
                 </button>
@@ -217,15 +216,15 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
         )}
         {answered && (
           <div className="feedback" role="status">
-            <strong>{correct ? "درست است." : "درست نیست."}</strong>
+            <strong>{correct ? "Correct." : "Not correct."}</strong>
             {!correct && question.typed && (
-              <p className="en" style={{ margin: "4px 0 0" }}>{question.answerText}</p>
+              <p style={{ margin: "4px 0 0" }}>{question.answerText}</p>
             )}
-            <p style={{ margin: "4px 0 0" }}>{question.explanationFa}</p>
+            <TranslationFa>{question.explanationFa}</TranslationFa>
           </div>
         )}
         <button className="btn primary" disabled={!answered} onClick={() => void next()}>
-          {index + 1 < questions.length ? "سؤال بعدی" : "دیدن نتیجه"}
+          {index + 1 < questions.length ? "Next Question" : "See Result"}
         </button>
       </section>
     </>

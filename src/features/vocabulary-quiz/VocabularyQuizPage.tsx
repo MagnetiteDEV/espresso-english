@@ -11,23 +11,22 @@ export default function VocabularyQuizPage() {
   return (
     <QuizRunner
       config={{
-        titleFa: "آزمون واژگان",
-        titleEn: "Vocabulary Quiz",
-        descriptionFa: "سؤال‌ها به‌صورت تصادفی از بانک آزمون واژگان همان سطح انتخاب می‌شوند؛ تاریخچه‌اش جدا از آزمون گرامر است.",
+        title: "Vocabulary Quiz",
+        description: "Questions are sampled at random from the vocabulary test bank for the chosen level; its history is separate from the Grammar Quiz.",
         accent: "lavender",
         setup: (
           <>
-            <div className="chip-row" role="group" aria-label="سطح آزمون">
+            <div className="chip-row" role="group" aria-label="Quiz level">
               {LEVELS.map((l) => (
                 <button key={l} className="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
                   {levelLabel(l)}
                 </button>
               ))}
             </div>
-            <div className="chip-row" role="group" aria-label="تعداد سؤال">
+            <div className="chip-row" role="group" aria-label="Number of questions">
               {[10, 20].map((n) => (
                 <button key={n} className="chip" aria-pressed={count === n} onClick={() => setCount(n)}>
-                  {n} سؤال
+                  {n} questions
                 </button>
               ))}
             </div>
