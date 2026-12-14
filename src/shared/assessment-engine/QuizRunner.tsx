@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { QuizAttemptRecord, QuizQuestion } from "../../core/types";
 import { formatNumber, LoadingState, ProgressBar, TranslationFa } from "../../design-system/components";
-import { isCorrect, scoreAnswers } from "./engine";
+import { isCorrect, scoreAnswers, shuffleOptions } from "./engine";
 
 export interface QuizRunnerConfig {
   title: string;
@@ -49,7 +49,7 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
     setLoading(true);
     setLoadError(null);
     try {
-      const qs = await config.buildQuestions();
+      const qs = (await config.buildQuestions()).map((q) => shuffleOptions(q));
       if (qs.length === 0) throw new Error("empty");
       setQuestions(qs);
       setAnswers(Array(qs.length).fill(null));
@@ -91,6 +91,7 @@ export function QuizRunner({ config }: { config: QuizRunnerConfig }) {
           score: result.score,
           total: result.total,
           wrongSourceIds: result.wrongSourceIds,
+          correctIds: result.results.filter((r) => r.correct).map((r) => r.sourceId),
           createdAt: Date.now(),
           durationMs: Date.now() - startedAtRef.current,
         });

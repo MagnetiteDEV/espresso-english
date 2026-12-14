@@ -1,5 +1,15 @@
 # Changelog — Espresso English
 
+## 0.5.0 — Offline shell, native TTS, backup, quiz/review fixes
+
+- True offline PWA: Vite precache plugin injects hashed assets + content version into `sw.js`; shell cache-first, content JSON stale-while-revalidate in a separate data cache that survives app updates; no `skipWaiting`, so an open tab keeps its version until reload. Service Worker is not registered inside the native app.
+- Capacitor deps installed (`@capacitor/core`, `@capacitor/app`, `@capacitor-community/text-to-speech`, CLI/Android dev deps). Native TTS adapter speaks en-US via the Android system voice (honestly labeled; male profile unavailable on native). Web speech now falls back to any other en-US device voice when the selected profile has no recognized voice — settings copy states this; Preview is no longer disabled. Android back button goes back in history / home / exits at root (native only).
+- Quizzes: options shuffled per attempt; typed-answer normalization handles curly apostrophes and comma spacing; gap-fill vocabulary questions show the Persian meaning as a hint.
+- Review bug fixed: attempts record `correctIds` (optional field, no Dexie migration), so a mistake answered correctly later leaves Review and the dashboard count. Review level files preload in parallel.
+- Vocabulary page: level/unit filters persist for the session (also grammar/writing filters), deferred search with a prebuilt index, memoized cards, unit dropdown instead of chips, `content-visibility` for off-screen cards.
+- Backup panel on the audio settings route: export/import all local progress as JSON text (validated; tables absent from the backup are never wiped) for moving between PWA and APK.
+- Route changes scroll to top and reset the error boundary.
+
 ## 0.3.4
 
 - Center-aligned all app buttons: standalone buttons, quiz options, voice options and speak buttons, in addition to filter chips.

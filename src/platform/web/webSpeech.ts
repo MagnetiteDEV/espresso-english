@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
 import {
   clampSpeechRate,
   profileAvailability,
@@ -10,10 +12,14 @@ import {
 } from "../../core/audio";
 
 /**
- * Web Speech API adapter (PWA / browser / Capacitor WebView).
- * Only registered, known en-US voices are used — see core/audio registry.
- * If the selected profile has no such voice on this device, speak() rejects
- * with SpeechUnavailableError instead of substituting another voice.
+ * Speech adapters.
+ * Web (PWA/browser): a registered known en-US voice for the selected profile
+ * is preferred (see core/audio registry); if none exists on this device, any
+ * other en-US voice on the device is used as a fallback (user-ordered in
+ * v0.5) — never a non-American voice. Settings copy states this plainly.
+ * Native (Capacitor APK): the Android system TTS engine speaks en-US; that
+ * is the "female" profile slot, honestly labeled as the system voice, and
+ * the male profile is reported unavailable.
  */
 class WebSpeechAdapter implements SpeechService {
   private token = 0;
@@ -63,7 +69,9 @@ class WebSpeechAdapter implements SpeechService {
       onState?.("error");
       throw new SpeechUnavailableError(preferences.voiceProfile);
     }
-    const voice = resolveVoice(await this.voices(), preferences.voiceProfile);
+    const all = await this.voices();
+    const voice = resolveVoice(all, preferences.voiceProfile)
+      ?? all.find((v) => v.lang.replace("_", "-").toLowerCase() === "en-us");
     if (!voice) {
       onState?.("error");
       throw new SpeechUnavailableError(preferences.voiceProfile);
@@ -96,4 +104,45 @@ class WebSpeechAdapter implements SpeechService {
   }
 }
 
-export const speechService: SpeechService = new WebSpeechAdapter();
+class NativeSpeechAdapter implements SpeechService {
+  private token = 0;
+  private notify: ((state: SpeechState) => void) | null = null;
+
+  async getAvailableProfiles(): Promise<ProfileAvailability[]> {
+    return [
+      { profile: "american-en-female", available: true, voiceName: "Android system voice (en-US)" },
+      { profile: "american-en-male", available: false, voiceName: null },
+    ];
+  }
+
+  async speak(
+    text: string,
+    preferences: SpeechPreferences,
+    onState?: (state: SpeechState) => void,
+  ): Promise<void> {
+    const trimmed = text.trim();
+    if (!trimmed) {
+      onState?.("error");
+      throw new SpeechUnavailableError(preferences.voiceProfile);
+    }
+    this.stop();
+    const token = ++this.token;
+    this.notify = onState ?? null;
+    onState?.("playing");
+    // Not awaited, so Stop stays responsive while the engine speaks.
+    TextToSpeech.speak({ text: trimmed, lang: "en-US", rate: clampSpeechRate(preferences.rate) })
+      .then(() => { if (token === this.token) { onState?.("idle"); this.notify = null; } })
+      .catch(() => { if (token === this.token) { onState?.("error"); this.notify = null; } });
+  }
+
+  stop(): void {
+    this.token++;
+    void TextToSpeech.stop().catch(() => {});
+    this.notify?.("idle");
+    this.notify = null;
+  }
+}
+
+export const speechService: SpeechService = Capacitor.isNativePlatform()
+  ? new NativeSpeechAdapter()
+  : new WebSpeechAdapter();

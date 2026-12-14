@@ -126,8 +126,8 @@ export class SpeechUnavailableError extends Error {
   constructor(public profile: SpeechVoiceProfile) {
     super(
       profile === "american-en-female"
-        ? "No female American English (en-US) voice was found on this device; no other voice will be substituted."
-        : "No male American English (en-US) voice was found on this device; no other voice will be substituted.",
+        ? "No American English (en-US) voice was found on this device."
+        : "No American English (en-US) voice was found on this device.",
     );
     this.name = "SpeechUnavailableError";
   }

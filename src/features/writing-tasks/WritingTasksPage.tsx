@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { countWords, repo } from "../../core/repositories";
+import { useSessionState } from "../../core/useSessionState";
 import type { WritingDraft } from "../../core/types";
 import { CONTENT_ERROR, loadWriting, useAsync } from "../../data/bank";
 import { EmptyState, formatNumber, LoadingState, pastelAt, TranslationFa } from "../../design-system/components";
@@ -9,8 +10,9 @@ const TASKS = ["Task 1 Academic", "Task 1 General", "Task 2"];
 const PAGE_SIZE = 30;
 
 export default function WritingTasksPage() {
-  const [task, setTask] = useState<string>("all");
-  const [type, setType] = useState<string>("all");
+  const [task, setTaskRaw] = useSessionState("w.task", "all");
+  const [type, setType] = useSessionState("w.type", "all");
+  const setTask = (t: string) => { setTaskRaw(t); setType("all"); };
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [drafts, setDrafts] = useState<Map<string, WritingDraft> | null>(null);
   const bank = useAsync(loadWriting, []);
@@ -21,8 +23,7 @@ export default function WritingTasksPage() {
       .catch(() => setDrafts(new Map()));
   }, []);
 
-  useEffect(() => { setType("all"); setVisible(PAGE_SIZE); }, [task]);
-  useEffect(() => { setVisible(PAGE_SIZE); }, [type]);
+  useEffect(() => { setVisible(PAGE_SIZE); }, [task, type]);
 
   const types = useMemo(() => {
     if (bank.status !== "ready") return [];

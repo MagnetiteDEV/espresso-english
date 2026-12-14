@@ -4,6 +4,7 @@ import { repo } from "../../core/repositories";
 import { LEVELS } from "../../core/types";
 import { loadGrammarTests, loadVocabTests, loadVocabulary } from "../../data/bank";
 import { EmptyState, LoadingState, pastelAt, TranslationFa } from "../../design-system/components";
+import { unresolvedWrongIds } from "../../shared/assessment-engine/engine";
 
 interface ReviewItem { title: string; label: string; subFa: string; to: string }
 
@@ -22,9 +23,16 @@ export default function ReviewPage() {
         repo.vocabStates(), repo.vocabularyAttempts(), repo.grammarAttempts(),
       ]);
       const savedIds = new Set(vocab.filter((s) => s.status === "saved").map((s) => s.id));
-      const wrongVocabIds = new Set(vocabAttempts.flatMap((a) => a.wrongSourceIds));
-      const wrongGrammarIds = new Set(grammarAttempts.flatMap((a) => a.wrongSourceIds));
+      const wrongVocabIds = unresolvedWrongIds(vocabAttempts);
+      const wrongGrammarIds = unresolvedWrongIds(grammarAttempts);
       const list: ReviewItem[] = [];
+
+      // Preload level files in parallel (bank caches them) instead of
+      // fetching them one by one in the loops below.
+      await Promise.all(LEVELS.flatMap((l) => [
+        savedIds.size ? loadVocabulary(l).catch(() => []) : null,
+        wrongVocabIds.size ? loadVocabTests(l).catch(() => []) : null,
+      ]));
 
       if (savedIds.size > 0) {
         for (const level of LEVELS) {

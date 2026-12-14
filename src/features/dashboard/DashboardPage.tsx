@@ -4,6 +4,7 @@ import { repo } from "../../core/repositories";
 import type { ContentManifest } from "../../core/types";
 import { loadManifest } from "../../data/bank";
 import { formatNumber, LoadingState, ProgressBar } from "../../design-system/components";
+import { unresolvedWrongIds } from "../../shared/assessment-engine/engine";
 
 interface Stats {
   learned: number;
@@ -31,8 +32,8 @@ export default function DashboardPage() {
           loadManifest().catch(() => null),
         ]);
         const wrong = new Set([
-          ...vocabAttempts.flatMap((a) => a.wrongSourceIds),
-          ...grammarAttempts.flatMap((a) => a.wrongSourceIds),
+          ...unresolvedWrongIds(vocabAttempts),
+          ...unresolvedWrongIds(grammarAttempts),
         ]);
         setManifest(mf);
         setStats({

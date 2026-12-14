@@ -191,3 +191,6 @@ input[type="range"] { min-height: 44px; }
   display: flex; width: fit-content; max-width: 100%; margin-inline: auto;
 }
 p:has(> .btn) { text-align: center; }
+
+/* Off-screen vocabulary cards skip rendering; visuals unchanged. */
+.vocab-card { content-visibility: auto; contain-intrinsic-size: auto 260px; }

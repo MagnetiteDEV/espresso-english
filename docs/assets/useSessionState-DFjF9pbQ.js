@@ -1,0 +1,1 @@
+import{x as e,y as t}from"./index-Kxqg0pwm.js";var n=e(t(),1);function r(e,t){let[r,i]=(0,n.useState)(()=>{try{let n=sessionStorage.getItem(e);return n===null?t:JSON.parse(n)??t}catch{return t}});return[r,t=>{i(t);try{sessionStorage.setItem(e,JSON.stringify(t))}catch{}}]}export{r as t};

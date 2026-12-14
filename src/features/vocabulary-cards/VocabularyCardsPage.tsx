@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SpeakButton } from "../../core/SpeakButton";
 import { repo } from "../../core/repositories";
-import { LEVELS, levelLabel, type Level, type VocabStatus } from "../../core/types";
+import { LEVELS, levelLabel, type Level, type VocabStatus, type VocabularyEntry } from "../../core/types";
+import { useSessionState } from "../../core/useSessionState";
 import { CONTENT_ERROR, loadVocabulary, useAsync } from "../../data/bank";
 import { EmptyState, formatNumber, Icon, LoadingState, pastelAt, TranslationFa } from "../../design-system/components";
 
@@ -11,8 +12,9 @@ const normalize = (s: string) =>
   s.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ").trim();
 
 export default function VocabularyCardsPage() {
-  const [level, setLevel] = useState<Level>("A1");
-  const [unit, setUnit] = useState<number | "all">("all");
+  const [level, setLevelRaw] = useSessionState<Level>("v.level", "A1");
+  const [unit, setUnit] = useSessionState<number | "all">("v.unit", "all");
+  const setLevel = (l: Level) => { setLevelRaw(l); setUnit("all"); };
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [states, setStates] = useState<Map<string, VocabStatus> | null>(null);
@@ -24,8 +26,7 @@ export default function VocabularyCardsPage() {
       .catch(() => setStates(new Map()));
   }, []);
 
-  useEffect(() => { setUnit("all"); setVisible(PAGE_SIZE); }, [level]);
-  useEffect(() => { setVisible(PAGE_SIZE); }, [unit, query]);
+  useEffect(() => { setVisible(PAGE_SIZE); }, [level, unit, query]);
 
   const units = useMemo(() => {
     if (bank.status !== "ready") return [];
@@ -34,25 +35,29 @@ export default function VocabularyCardsPage() {
     return [...seen.entries()].sort((a, b) => a[0] - b[0]);
   }, [bank]);
 
+  const deferredQuery = useDeferredValue(query);
+  const indexed = useMemo(() => bank.status === "ready"
+    ? bank.data.map((w) => ({ w, key: `${normalize(w.word)}\n${normalize(w.meaningFa)}` }))
+    : [], [bank]);
   const filtered = useMemo(() => {
-    if (bank.status !== "ready") return [];
-    const q = normalize(query);
-    return bank.data.filter((w) => {
-      if (unit !== "all" && w.unit !== unit) return false;
-      return !q || normalize(w.word).includes(q) || normalize(w.meaningFa).includes(q);
-    });
-  }, [bank, unit, query]);
+    const q = normalize(deferredQuery);
+    return indexed
+      .filter(({ w, key }) => (unit === "all" || w.unit === unit) && (!q || key.includes(q)))
+      .map(({ w }) => w);
+  }, [indexed, unit, deferredQuery]);
 
-  async function toggle(id: string, status: VocabStatus) {
-    if (!states) return;
-    const next = states.get(id) === status ? null : status;
+  const statesRef = useRef(states);
+  statesRef.current = states;
+  const toggle = useCallback(async (id: string, status: VocabStatus) => {
+    if (!statesRef.current) return;
+    const next = statesRef.current.get(id) === status ? null : status;
     await repo.setVocabStatus(id, next);
     setStates((prev) => {
       const map = new Map(prev);
       if (next) map.set(id, next); else map.delete(id);
       return map;
     });
-  }
+  }, []);
 
   return (
     <>
@@ -71,14 +76,11 @@ export default function VocabularyCardsPage() {
       <input className="search" type="search" placeholder="Search: word or Persian meaning…" value={query}
         onChange={(e) => setQuery(e.target.value)} aria-label="Search words" />
       {units.length > 0 && (
-        <div className="chip-row" role="group" aria-label="Filter by unit">
-          <button className="chip" aria-pressed={unit === "all"} onClick={() => setUnit("all")}>All Units</button>
-          {units.map(([n, title]) => (
-            <button key={n} className="chip" aria-pressed={unit === n} onClick={() => setUnit(n)}>
-              Unit {n} · {title}
-            </button>
-          ))}
-        </div>
+        <select className="search" aria-label="Filter by unit" value={unit}
+          onChange={(e) => setUnit(e.target.value === "all" ? "all" : Number(e.target.value))}>
+          <option value="all">All Units</option>
+          {units.map(([n, title]) => <option key={n} value={n}>Unit {n} · {title}</option>)}
+        </select>
       )}
 
       {bank.status === "loading" || states === null ? <LoadingState /> :
@@ -89,31 +91,9 @@ export default function VocabularyCardsPage() {
         <>
           <p className="muted">{formatNumber(filtered.length)} words · Showing the first {formatNumber(Math.min(visible, filtered.length))}</p>
           <div className="grid">
-            {filtered.slice(0, visible).map((word, i) => {
-              const status = states.get(word.id);
-              return (
-                <article key={word.id} className={`card ${pastelAt(i)} feature-card`}>
-                  <div className="row">
-                    <div>
-                      <div className="word-title">{word.word}</div>
-                      <p className="muted">Unit {word.unit}</p>
-                    </div>
-                    <span className="badge">{levelLabel(word.level)}</span>
-                  </div>
-                  <TranslationFa className="muted">{word.meaningFa}</TranslationFa>
-                  <div className="card-actions card-actions-4">
-                    <Link className="btn" to={`/vocabulary/cards/${word.id}?level=${word.level}`}>Open Card</Link>
-                    <SpeakButton text={word.word} label={`Play pronunciation of ${word.word}`}>Pronounce</SpeakButton>
-                    <button className="btn" aria-pressed={status === "saved"} onClick={() => void toggle(word.id, "saved")}>
-                      <Icon name="bookmark" /> {status === "saved" ? "Saved" : "Save for Review"}
-                    </button>
-                    <button className="btn" aria-pressed={status === "learned"} onClick={() => void toggle(word.id, "learned")}>
-                      <Icon name="check" /> {status === "learned" ? "Learned" : "Mark as Learned"}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+            {filtered.slice(0, visible).map((word, i) => (
+              <VocabCard key={word.id} word={word} i={i} status={states.get(word.id)} toggle={toggle} />
+            ))}
           </div>
           {visible < filtered.length && (
             <p style={{ textAlign: "center", marginTop: 16 }}>
@@ -127,3 +107,28 @@ export default function VocabularyCardsPage() {
     </>
   );
 }
+
+const VocabCard = memo(function VocabCard({ word, i, status, toggle }: {
+  word: VocabularyEntry; i: number; status: VocabStatus | undefined;
+  toggle: (id: string, s: VocabStatus) => void;
+}) {
+  return (
+    <article className={`card ${pastelAt(i)} feature-card vocab-card`}>
+      <div className="row">
+        <div><div className="word-title">{word.word}</div><p className="muted">Unit {word.unit}</p></div>
+        <span className="badge">{levelLabel(word.level)}</span>
+      </div>
+      <TranslationFa className="muted">{word.meaningFa}</TranslationFa>
+      <div className="card-actions card-actions-4">
+        <Link className="btn" to={`/vocabulary/cards/${word.id}?level=${word.level}`}>Open Card</Link>
+        <SpeakButton text={word.word} label={`Play pronunciation of ${word.word}`}>Pronounce</SpeakButton>
+        <button className="btn" aria-pressed={status === "saved"} onClick={() => toggle(word.id, "saved")}>
+          <Icon name="bookmark" /> {status === "saved" ? "Saved" : "Save for Review"}
+        </button>
+        <button className="btn" aria-pressed={status === "learned"} onClick={() => toggle(word.id, "learned")}>
+          <Icon name="check" /> {status === "learned" ? "Learned" : "Mark as Learned"}
+        </button>
+      </div>
+    </article>
+  );
+});

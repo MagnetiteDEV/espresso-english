@@ -1,6 +1,6 @@
-// Prepared for the next stage. The android/ project is intentionally not
-// generated yet; run `npx cap add android` after installing @capacitor/core
-// and @capacitor/cli, then `npm run build && npx cap sync`.
+// Capacitor is installed (core/app/text-to-speech + cli/android dev deps).
+// The android/ project is generated with `npx cap add android` on a machine
+// with the Android SDK; then `npm run build:capacitor && npx cap sync`.
 const config = {
   appId: "dev.magnetite.espressoenglish",
   appName: "Espresso English",

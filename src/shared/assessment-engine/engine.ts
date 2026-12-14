@@ -1,4 +1,4 @@
-import type { QuizQuestion } from "../../core/types";
+import type { QuizAttemptRecord, QuizQuestion } from "../../core/types";
 
 export interface AnswerResult {
   questionId: string;
@@ -12,7 +12,8 @@ export interface AnswerResult {
  * questions, whose correct answer is the full corrected sentence.
  */
 export function normalizeTypedAnswer(text: string): string {
-  return text.trim().replace(/\s+/g, " ").replace(/\.$/, "").toLowerCase();
+  return text.replace(/[’‘]/g, "'").trim().replace(/\s+/g, " ")
+    .replace(/ ,/g, ",").replace(/\.$/, "").toLowerCase();
 }
 
 export function isCorrect(question: QuizQuestion, answer: number | string | null): boolean {
@@ -58,4 +59,33 @@ export function shuffle<T>(items: T[], random: () => number = Math.random): T[] 
 /** Random sample of n items (or all, shuffled, when the bank is smaller). */
 export function sample<T>(items: T[], n: number, random: () => number = Math.random): T[] {
   return shuffle(items, random).slice(0, Math.min(n, items.length));
+}
+
+/**
+ * Shuffle a question's options so the correct answer is not always in the
+ * bank's original position. Tracks the correct index through the shuffle
+ * (not by text lookup, so duplicate option texts stay correct).
+ */
+export function shuffleOptions(q: QuizQuestion, random: () => number = Math.random): QuizQuestion {
+  if (q.typed || q.options.length < 2) return q;
+  const order = shuffle(q.options.map((_, i) => i), random);
+  return {
+    ...q,
+    options: order.map((i) => q.options[i]!),
+    correctIndex: order.indexOf(q.correctIndex),
+  };
+}
+
+/**
+ * Question IDs still unresolved: wrong in some attempt and not answered
+ * correctly in any later attempt. Attempts without correctIds (recorded
+ * before v0.5) simply never resolve anything.
+ */
+export function unresolvedWrongIds(attempts: QuizAttemptRecord[]): Set<string> {
+  const open = new Set<string>();
+  for (const a of [...attempts].sort((x, y) => x.createdAt - y.createdAt)) {
+    a.correctIds?.forEach((id) => open.delete(id));
+    a.wrongSourceIds.forEach((id) => open.add(id));
+  }
+  return open;
 }

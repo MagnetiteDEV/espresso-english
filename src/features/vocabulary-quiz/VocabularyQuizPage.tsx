@@ -35,7 +35,12 @@ export default function VocabularyQuizPage() {
         buildQuestions: async () => sample(await loadVocabTests(level), count),
         loadHistory: () => repo.vocabularyAttempts(),
         saveAttempt: (attempt) => repo.addVocabularyAttempt(attempt),
-        promptLabel: (q) => q.prompt,
+        promptLabel: (q) => {
+          // Gap-fill items can have several correct words; show the Persian
+          // meaning from the explanation as a hint (bidi-isolated).
+          const hint = q.type === "gap_fill" ? q.explanationFa.match(/«([^»]+)»/)?.[1] : undefined;
+          return hint ? `${q.prompt} (\u2067${hint}\u2069)` : q.prompt;
+        },
       }}
     />
   );

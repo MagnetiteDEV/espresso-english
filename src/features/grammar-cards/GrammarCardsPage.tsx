@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { repo } from "../../core/repositories";
+import { useSessionState } from "../../core/useSessionState";
 import type { Level } from "../../core/types";
 import { CONTENT_ERROR, loadGrammarCards, useAsync } from "../../data/bank";
 import { EmptyState, formatNumber, Icon, LoadingState, pastelAt, TranslationFa } from "../../design-system/components";
@@ -8,8 +9,8 @@ import { EmptyState, formatNumber, Icon, LoadingState, pastelAt, TranslationFa }
 const GRAMMAR_LEVELS: Level[] = ["A2", "B1", "B2", "C1"];
 
 export default function GrammarCardsPage() {
-  const [level, setLevel] = useState<Level | "all">("all");
-  const [category, setCategory] = useState("all");
+  const [level, setLevel] = useSessionState<Level | "all">("g.level", "all");
+  const [category, setCategory] = useSessionState("g.cat", "all");
   const [read, setRead] = useState<Set<string> | null>(null);
   const bank = useAsync(loadGrammarCards, []);
 

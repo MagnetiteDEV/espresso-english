@@ -80,9 +80,8 @@ export default function AudioSettingsPage() {
     <>
       <div className="page-head"><h1>Audio Settings</h1><span className="badge">Settings · Audio</span></div>
       <p className="lead">
-        Two American English (en-US) voice profiles; each is enabled only when this device
-        has a real, recognized voice for it. If a profile is unavailable here, no other
-        voice is silently substituted.
+        Two American English (en-US) voice profiles. If the selected voice is not
+        available, another American English voice on this device is used.
       </p>
 
       <section className="card" style={{ marginBottom: 14 }}>
@@ -112,8 +111,8 @@ export default function AudioSettingsPage() {
         </div>
         {selected && !selected.available && (
           <p role="alert" style={{ marginTop: 12 }}>
-            Your saved profile was not found on this device. Choose an available profile to
-            hear audio; your selection is not changed automatically.
+            If the selected voice is not available, another American English voice on
+            this device is used.
           </p>
         )}
       </section>
@@ -146,7 +145,6 @@ export default function AudioSettingsPage() {
           <button
             type="button"
             className="btn primary"
-            disabled={!selected?.available}
             aria-label={previewState === "playing" ? "Stop preview" : "Preview voice"}
             aria-pressed={previewState === "playing"}
             onClick={() => void preview()}

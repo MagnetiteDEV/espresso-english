@@ -1,5 +1,8 @@
-import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
-import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
+import { Component, Suspense, lazy, useEffect, useRef, type ReactNode } from "react";
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { BackupPanel } from "../core/BackupPanel";
 import { Icon, LoadingState } from "../design-system/components";
 import { speechService } from "../platform/web/webSpeech";
 
@@ -32,12 +35,41 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-/** Stop any speech when the route changes. */
+/** Stop any speech and scroll to top when the route changes. */
 function SpeechRouteGuard() {
   const { pathname } = useLocation();
   useEffect(() => {
     speechService.stop();
+    window.scrollTo(0, 0);
   }, [pathname]);
+  return null;
+}
+
+/** Error state resets on navigation instead of sticking across pages. */
+function RouteBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary key={pathname}>{children}</ErrorBoundary>;
+}
+
+/**
+ * Android hardware back button (native only; no-op on web): go back in app
+ * history, return home when there is no history, exit at the root.
+ */
+function NativeBackButton() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let handle: { remove: () => Promise<void> } | undefined;
+    void CapacitorApp.addListener("backButton", ({ canGoBack }) => {
+      if (pathRef.current === "/") void CapacitorApp.exitApp();
+      else if (canGoBack) window.history.back();
+      else navigate("/");
+    }).then((h) => { handle = h; }).catch(() => {});
+    return () => { void handle?.remove().catch(() => {}); };
+  }, [navigate]);
   return null;
 }
 
@@ -55,8 +87,9 @@ export default function App() {
     // Capacitor WebView without server rewrites.
     <HashRouter>
       <SpeechRouteGuard />
+      <NativeBackButton />
       <div className="shell">
-        <ErrorBoundary>
+        <RouteBoundary>
           <Suspense fallback={<LoadingState />}>
             <Routes>
               <Route path="/" element={<DashboardPage />} />
@@ -70,7 +103,7 @@ export default function App() {
               <Route path="/writing/tasks" element={<WritingTasksPage />} />
               <Route path="/writing/tasks/:taskId" element={<WritingTaskDetailPage />} />
               <Route path="/review" element={<ReviewPage />} />
-              <Route path="/settings/audio" element={<AudioSettingsPage />} />
+              <Route path="/settings/audio" element={<><AudioSettingsPage /><BackupPanel /></>} />
               {/* Legacy v0.1 routes */}
               <Route path="/vocabulary" element={<Navigate to="/vocabulary/cards" replace />} />
               <Route path="/grammar" element={<Navigate to="/grammar/cards" replace />} />
@@ -78,7 +111,7 @@ export default function App() {
               <Route path="*" element={<div className="card empty">Page not found.</div>} />
             </Routes>
           </Suspense>
-        </ErrorBoundary>
+        </RouteBoundary>
       </div>
       <nav className="bottom-nav" aria-label="Main navigation" onClick={() => speechService.stop()}>
         <div className="bottom-nav-inner">

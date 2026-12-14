@@ -140,6 +140,8 @@ export interface QuizAttemptRecord {
   score: number;
   total: number;
   wrongSourceIds: string[];
+  /** Question IDs answered correctly; optional so old attempts need no migration. */
+  correctIds?: string[];
   createdAt: number;
   durationMs?: number;
 }
