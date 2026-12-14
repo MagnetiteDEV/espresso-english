@@ -1,4 +1,4 @@
-const CACHE = "espresso-english-v7";
+const CACHE = "espresso-english-v8";
 // Small, always-useful content files are precached. The larger per-level
 // vocabulary/test files are runtime-cached (stale-while-revalidate) the
 // first time each level is opened, then work offline.

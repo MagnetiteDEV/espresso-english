@@ -1,5 +1,9 @@
 # Changelog — Espresso English
 
+## 0.3.4
+
+- Center-aligned all app buttons: standalone buttons, quiz options, voice options and speak buttons, in addition to filter chips.
+
 ## 0.3.3
 
 - Center-aligned all filter chip rows (levels, categories, units, task types, quiz setup) on every screen.

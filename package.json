@@ -10,7 +10,7 @@
     "build:capacitor": "tsc -b && vite build --base=./"
   },
   "type": "module",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "dependencies": {
     "dexie": "^4.4.7",
     "react": "^19.3.1",
