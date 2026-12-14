@@ -1,0 +1,23 @@
+:root {
+  color-scheme: dark;
+  --color-app-bg: #27262b;
+  --color-surface: #17171a;
+  --color-surface-2: #242328;
+  --color-surface-3: #303036;
+  --color-border: #424149;
+  --color-text-primary: #f4f1f7;
+  --color-text-secondary: #aaa6b2;
+  --color-accent: #967cf0;
+  --color-lavender-card: #dcd3f7;
+  --color-mint-card: #cfe8e3;
+  --color-pink-card: #f3d0e2;
+  --color-card-text: #24212b;
+  --color-success: #8bcbb5;
+  --color-warning: #e8c78d;
+  --color-danger: #e69aa8;
+  --radius-card: 24px;
+  --radius-control: 16px;
+  --space-page: 18px;
+  --space-card: 14px;
+  --font: "Vazirmatn", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
