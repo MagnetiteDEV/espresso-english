@@ -1,5 +1,9 @@
 # Changelog — Espresso English
 
+## 0.3.3
+
+- Center-aligned all filter chip rows (levels, categories, units, task types, quiz setup) on every screen.
+
 ## 0.3.2 — English UI, frosted-glass dock, UX refinement
 
 - Interface is now English (en-US) and LTR everywhere: navigation (Home / Vocabulary / Grammar / Quizzes / Writing), headings, buttons, filters, placeholders, loading/empty/error states, counts and dates (en-US formatting), aria labels, audio settings, and speech/content error messages. `index.html` and the web app manifest declare `lang="en"` / `dir="ltr"` with an English description.
