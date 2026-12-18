@@ -1,0 +1,206 @@
+name: Build Android (Espresso English)
+
+# Full no-computer pipeline: every push to main runs web tests, generates the
+# Capacitor Android project, runs unit tests + lint, and builds a signed
+# debug APK and a release AAB. Pushing a v* tag also publishes both to a
+# GitHub Release. The debug keystore below is public by design (standard
+# android/debug credentials, same key as Espressia/DEweg) - it only keeps
+# the debug signature identical across runners so updates install in place.
+# It is NOT Play release signing; that needs a private keystore in Secrets.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Web unit tests
+        run: npm test
+
+      - name: Build web bundle for Capacitor
+        run: npm run build:capacitor
+
+      - name: Generate Android project (first run) and sync
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Restore fixed public debug keystore
+        run: |
+          cat > /tmp/debug.keystore.b64 <<'EOF'
+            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
+          EOF
+          tr -d '[:space:]' < /tmp/debug.keystore.b64 | base64 -d > android/app/debug.keystore
+
+      - name: Wire signing and version from package.json
+        run: |
+          python3 - <<'PYEOF'
+          import json, pathlib, re
+          pkg = json.loads(pathlib.Path("package.json").read_text())
+          version = pkg["version"]
+          major, minor, patch = (int(x) for x in version.split("."))
+          code = major * 10000 + minor * 100 + patch
+          p = pathlib.Path("android/app/build.gradle")
+          s = p.read_text()
+          s = re.sub(r'versionCode \d+', f'versionCode {code}', s)
+          s = re.sub(r'versionName "[^"]+"', f'versionName "{version}"', s)
+          signing = """
+              signingConfigs {
+                  debug {
+                      storeFile file('debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+                  release {
+                      storeFile file('debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          """
+          assert "signingConfigs" not in s
+          s = s.replace("    buildTypes {", signing + "    buildTypes {", 1)
+          s = s.replace("        release {\n            minifyEnabled true",
+                        "        release {\n            signingConfig signingConfigs.release\n            minifyEnabled true", 1)
+          assert "signingConfigs.release" in s
+          p.write_text(s)
+          print(f"patched android/app/build.gradle -> versionName {version}, versionCode {code}")
+          PYEOF
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # ubuntu-latest already ships the Android SDK; AGP downloads the
+      # compileSdk platform itself once licences are accepted.
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Android unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Android lint
+        working-directory: android
+        run: ./gradlew lintDebug --stacktrace
+
+      - name: Build debug APK and release AAB
+        working-directory: android
+        run: ./gradlew assembleDebug bundleRelease --stacktrace
+
+      - name: Read version
+        id: version
+        run: echo "value=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare versioned artifacts
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/espresso-english-${{ steps.version.outputs.value }}-debug.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/espresso-english-${{ steps.version.outputs.value }}-release.aab"
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+
+      - name: Upload APK and AAB
+        uses: actions/upload-artifact@v7
+        with:
+          name: espresso-english-${{ steps.version.outputs.value }}-android
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish GitHub Release with APK and AAB
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
